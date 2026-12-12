@@ -1,0 +1,112 @@
+rules_version = '2';
+
+// Who may read and write what.
+// - Anyone reads the tournament (scores, standings, teams) and config/site.
+// - Only admins write them: a signed-in Google account whose email has a document in /admins.
+// - A registration is private: its captain (an anonymous account on their phone) and the admins
+//   read it; the captain can create it while registrations are open and fix it while it waits;
+//   only the admins can approve it. The phone number never reaches a public document.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function myEmail() {
+      return request.auth.token.get('email', '').lower();
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.get('email_verified', false) == true
+        && exists(/databases/$(database)/documents/admins/$(myEmail()));
+    }
+
+    function text(v, min, max) {
+      return v is string && v.size() >= min && v.size() <= max;
+    }
+
+    function isKit(k) {
+      return k is map
+        && k.keys().hasOnly(['pattern', 'a', 'b'])
+        && k.pattern in ['solid', 'halves', 'hoop', 'stripes', 'sash', 'cross', 'quarters']
+        && k.a is string && k.a.matches('^#[0-9A-Fa-f]{6}$')
+        && k.b is string && k.b.matches('^#[0-9A-Fa-f]{6}$');
+    }
+
+    // What a captain fills in; the same on create and on edit.
+    function validEntry(d) {
+      return text(d.team, 2, 30)
+        && text(d.captain, 3, 40)
+        && d.phone is string && d.phone.matches('^07[0-9]{8}$')
+        && d.isLocal is bool
+        && isKit(d.kit)
+        && d.players is list && d.players.size() >= 5 && d.players.size() <= 10
+        && d.players.join('|').size() <= 260
+        && d.consent == true;
+    }
+
+    // Registrations go only to the active tournament, and only while its form is open.
+    function registrationOpen(tid) {
+      return tid is string
+        && get(/databases/$(database)/documents/config/site).data.active == tid
+        && get(/databases/$(database)/documents/tournaments/$(tid)).data.registration in ['local', 'open'];
+    }
+
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /tournaments/{tid} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.registration in ['closed', 'local', 'open']
+        && request.resource.data.teams is map
+        && request.resource.data.matches is map
+        && request.resource.data.tieBreaks is map;
+      // Deleting a whole tournament is done by hand in the Firebase console, never from the site.
+      allow delete: if false;
+    }
+
+    match /admins/{email} {
+      // Anyone signed in may check whether they themselves are an admin.
+      allow get: if (signedIn() && myEmail() == email) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && email == email.lower()
+        && request.resource.data.keys().hasOnly(['addedBy', 'addedAt']);
+      // An admin cannot remove themselves (so there is always at least one).
+      allow delete: if isAdmin() && email != myEmail();
+      allow update: if false;
+    }
+
+    match /registrations/{uid} {
+      function own() {
+        return signedIn() && request.auth.uid == uid;
+      }
+
+      allow get: if own() || isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if own()
+        && request.resource.data.keys().hasOnly(['tournament', 'team', 'captain', 'phone', 'isLocal', 'kit', 'players', 'consent', 'status', 'createdAt', 'updatedAt'])
+        && validEntry(request.resource.data)
+        && request.resource.data.status == 'pending'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && registrationOpen(request.resource.data.tournament);
+
+      allow update: if isAdmin()
+        || (own()
+          && resource.data.status == 'pending'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['team', 'captain', 'phone', 'isLocal', 'kit', 'players', 'updatedAt'])
+          && validEntry(request.resource.data)
+          && request.resource.data.updatedAt == request.time
+          && registrationOpen(resource.data.tournament));
+
+      allow delete: if isAdmin() || (own() && resource.data.status == 'pending');
+    }
+  }
+}

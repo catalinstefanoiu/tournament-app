@@ -1,0 +1,66 @@
+/* Design tokens, taken from the promo video (turneu-v2/SPEC.md). Flat colour fields, no gradients,
+   no glow, no dark theme. */
+:root {
+  --red: #dd1f2a;
+  --red-deep: #b4141d;
+  --teal: #1797bf;
+  --teal-deep: #0f7597;
+  --paper: #faf6ee;
+  --paper-deep: #e9e1d2;
+  --sun: #ffc629;
+  --sun-deep: #e5a800;
+  --ink: #18191e;
+  --ink-soft: #5b5d66;
+  --white: #ffffff;
+
+  --font: "Oswald", system-ui, sans-serif;
+  --num: "League Gothic", "Oswald", sans-serif;
+
+  /* GSAP eases from the video, as cubic-beziers */
+  --ease-back: cubic-bezier(0.34, 1.56, 0.64, 1); /* back.out(1.7) */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1); /* expo.out */
+  --ease-io: cubic-bezier(0.65, 0, 0.35, 1); /* power3.inOut */
+
+  --col: 520px;
+  --gutter: 16px;
+  --tabbar: 64px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --radius: 18px;
+  --flat: 0 6px 0 rgba(0, 0, 0, 0.14);
+  --flat-sm: 0 4px 0 rgba(0, 0, 0, 0.12);
+}
+
+/* One colour field per screen, like the chapters of the video. */
+.f-red {
+  --bg: var(--red);
+  --deep: var(--red-deep);
+  --fg: var(--white);
+  --fg-soft: #ffffff;
+  --accent: var(--sun);
+  --chip: var(--red-deep);
+}
+.f-teal {
+  --bg: var(--teal);
+  --deep: var(--teal-deep);
+  --fg: var(--white);
+  --fg-soft: #ffffff;
+  --accent: var(--sun);
+  --chip: var(--teal-deep);
+}
+.f-paper {
+  --bg: var(--paper);
+  --deep: var(--paper-deep);
+  --fg: var(--ink);
+  --fg-soft: var(--ink-soft);
+  --accent: var(--red);
+  --chip: var(--paper-deep);
+}
+.f-sun {
+  --bg: var(--sun);
+  --deep: var(--sun-deep);
+  --fg: var(--ink);
+  --fg-soft: rgba(24, 25, 30, 0.72);
+  --accent: var(--red);
+  --chip: rgba(24, 25, 30, 0.1);
+}

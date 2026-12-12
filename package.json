@@ -1,0 +1,36 @@
+{
+  "name": "turneu-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Live app for the Cornu charity indoor football tournament",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:emu": "vite --mode emulators",
+    "build": "tsc --noEmit -p . && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-turneu \"vitest run --config vitest.rules.config.ts\"",
+    "emulators": "firebase emulators:start --project demo-turneu",
+    "typecheck": "tsc --noEmit -p .",
+    "deploy": "npm run build && firebase deploy --only hosting,firestore"
+  },
+  "dependencies": {
+    "@fontsource/league-gothic": "^5.3.1",
+    "@fontsource/oswald": "^5.3.1",
+    "firebase": "^13.5.0",
+    "motion": "^15.0.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "firebase-tools": "^15.39.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

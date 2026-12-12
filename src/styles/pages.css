@@ -1,0 +1,739 @@
+/* ------------------------------------------------------------------ shared notes */
+.note {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fg-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.live-note i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: blink 1.2s infinite;
+}
+.note.warn {
+  background: #fff;
+  color: var(--red);
+  border-radius: 14px;
+  padding: 10px 14px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 14px;
+  box-shadow: 0 4px 0 var(--paper-deep);
+}
+.legend {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--fg-soft);
+  margin-top: 4px;
+}
+.legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.lg-q {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--sun);
+  box-shadow: 0 2px 0 var(--sun-deep);
+}
+.on-color {
+  color: var(--fg-soft);
+}
+.empty {
+  color: var(--fg-soft);
+  font-size: 15px;
+  padding: 16px 0;
+}
+.empty-card {
+  width: 100%;
+  background: #fff;
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--flat);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.lead {
+  font-size: 15px;
+  color: var(--fg-soft);
+  max-width: 34ch;
+  line-height: 1.45;
+}
+.fine {
+  font-size: 13px;
+  color: var(--fg-soft);
+  line-height: 1.4;
+}
+
+/* White on teal reads well only when large (3.4:1): small text there sits on the deeper teal (5.2:1). */
+.f-teal .legend,
+.f-teal .fine,
+.f-teal .lead,
+.f-teal .note {
+  background: var(--teal-deep);
+  color: #fff;
+  border-radius: 14px;
+  padding: 9px 14px;
+}
+
+/* ------------------------------------------------------------------ ACUM, before the day */
+.date-block {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 4px;
+}
+.date-day {
+  font-size: 118px;
+  line-height: 0.82;
+}
+.date-rest {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  text-transform: uppercase;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.03em;
+  line-height: 1.2;
+}
+.date-rest b {
+  font-size: 34px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.sun-txt {
+  color: var(--sun);
+}
+.countdown {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  width: 100%;
+  max-width: 360px;
+}
+.cd-box {
+  background: var(--deep);
+  border-radius: 16px;
+  padding: 8px 4px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.cd-box b {
+  font-size: 42px;
+  line-height: 1;
+}
+.cd-box small {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--fg-soft);
+}
+.big-count {
+  font-weight: 700;
+  font-size: 26px;
+  text-transform: uppercase;
+  line-height: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.big-count .num {
+  font-size: 76px;
+  line-height: 0.8;
+}
+.disc-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px 8px;
+  margin-top: 4px;
+}
+.dg-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.dg-cell > span:last-child {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dg-cell.free > span:last-child {
+  color: var(--fg-soft);
+}
+.dg-free {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px dashed rgba(255, 255, 255, 0.5);
+}
+.places {
+  font-size: 22px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--sun);
+  letter-spacing: 0.02em;
+}
+.facts {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.facts li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.facts b {
+  font-size: 58px;
+  line-height: 0.9;
+  color: var(--sun);
+}
+.facts span {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  max-width: 13ch;
+}
+
+/* ------------------------------------------------------------------ ACUM, on the day */
+.next-when {
+  font-weight: 700;
+  font-size: 18px;
+  text-transform: uppercase;
+  color: var(--sun);
+  margin-top: -6px;
+}
+
+/* ------------------------------------------------------------------ ACUM, champions */
+.champ {
+  position: relative;
+  width: 220px;
+  height: 250px;
+  margin-top: 4px;
+}
+.champ-cup {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.champ-disc {
+  position: absolute;
+  left: 50%;
+  top: 26px;
+  translate: -50% 0;
+}
+.champ-name {
+  font-weight: 700;
+  font-size: 46px;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.final-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.final-line .num {
+  font-size: 40px;
+  line-height: 1;
+}
+.final-lbl {
+  width: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--fg-soft);
+}
+.award {
+  background: var(--deep);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  gap: 8px;
+}
+.award-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--fg-soft);
+}
+.award-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.award-row b {
+  font-size: 20px;
+  text-transform: uppercase;
+}
+.award-row span {
+  color: var(--sun);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.thanks {
+  font-size: 15px;
+  color: var(--fg-soft);
+  max-width: 30ch;
+  line-height: 1.45;
+}
+
+/* ------------------------------------------------------------------ team page */
+.back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg);
+  margin: -6px 0 -10px -6px;
+}
+.team-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.team-hero .title {
+  font-size: 40px;
+}
+.team-sub {
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--red);
+}
+.tiles {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.tile {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--paper-deep);
+  padding: 10px 4px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.tile b {
+  font-size: 34px;
+  line-height: 1;
+}
+.tile small {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+.roster {
+  width: 100%;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: 0 6px 0 var(--paper-deep);
+  overflow: hidden;
+}
+.roster li {
+  display: grid;
+  grid-template-columns: 36px 1fr auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 16px;
+  min-height: 48px;
+  text-align: left;
+}
+.roster li + li {
+  border-top: 2px solid var(--paper);
+}
+.ro-no {
+  font-size: 24px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.ro-name {
+  font-weight: 600;
+  font-size: 16px;
+}
+.ro-goals {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------------ rulebook */
+.card {
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: 0 6px 0 var(--paper-deep);
+  padding: 18px;
+  text-align: left;
+  align-items: stretch;
+  gap: 10px;
+  line-height: 1.45;
+  font-size: 15px;
+}
+.card .sec-title {
+  text-align: center;
+}
+.facts-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 8px 0;
+}
+.facts-list li + li {
+  border-top: 2px solid var(--paper);
+}
+.facts-list span {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+.facts-list b {
+  font-size: 15px;
+  text-align: right;
+}
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.steps li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.step-n {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--sun);
+  box-shadow: 0 3px 0 var(--sun-deep);
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  line-height: 1;
+}
+.steps b {
+  display: block;
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.2;
+  padding-top: 3px;
+}
+.steps small {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.points {
+  display: flex;
+  justify-content: space-around;
+}
+.points span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.badge {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 26px;
+  line-height: 1;
+}
+.badge.sun {
+  background: var(--sun);
+  box-shadow: 0 4px 0 var(--sun-deep);
+}
+.badge.white {
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 3px var(--paper-deep),
+    0 4px 0 var(--paper-deep);
+}
+.badge.ink {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25);
+}
+.sub {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  margin-top: 4px;
+}
+.small {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.bullets li {
+  position: relative;
+  padding-left: 18px;
+}
+.bullets li + li {
+  margin-top: 6px;
+}
+.bullets li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.55em;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sun);
+}
+
+/* ------------------------------------------------------------------ registration */
+.reg-status {
+  width: 100%;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--flat);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.reg-status b {
+  font-size: 19px;
+  text-transform: uppercase;
+  color: var(--red);
+}
+.form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.f-card {
+  width: 100%;
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--flat);
+  padding: 16px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.f-title {
+  font-size: 19px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+}
+.f-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.f-field > span {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+.f-field input,
+.f-players input {
+  min-height: 50px;
+  border: 2px solid var(--paper-deep);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 17px;
+  font-weight: 500;
+  background: var(--paper);
+  width: 100%;
+  min-width: 0;
+}
+.f-field input:focus,
+.f-players input:focus {
+  outline: none;
+  border-color: var(--teal);
+  background: #fff;
+}
+.f-field small {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.f-field .seg {
+  align-self: flex-start;
+}
+.f-err {
+  color: var(--red);
+  font-size: 13px;
+  font-weight: 600;
+}
+.form > .f-err {
+  color: #fff;
+  background: var(--red);
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.f-hint {
+  font-size: 13px;
+  color: var(--ink-soft);
+  text-align: center;
+  margin-top: -6px;
+}
+.f-players {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.f-players li {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+.f-players li > span {
+  font-size: 22px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+.f-x {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft);
+  border-radius: 50%;
+}
+.f-card > .btn.ghost {
+  align-self: center;
+}
+.f-consent {
+  width: 100%;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: #fff;
+  border-radius: var(--radius);
+  box-shadow: var(--flat);
+  padding: 14px 16px;
+}
+.f-consent input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--sun);
+}
+.sent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+.sent-disc {
+  position: relative;
+}
+.sent-name {
+  font-size: 30px;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.status-pill {
+  background: var(--sun);
+  color: var(--ink);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 6px 18px;
+  border-radius: 999px;
+  box-shadow: 0 4px 0 var(--sun-deep);
+}
+
+/* ------------------------------------------------------------------ waiting for the data */
+.wait {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.wait-disc {
+  display: block;
+  animation: wait-bob 0.9s cubic-bezier(0.65, 0, 0.35, 1) infinite alternate;
+}
+@keyframes wait-bob {
+  to {
+    transform: translateY(-16px) scale(1.04);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wait-disc {
+    animation: none;
+  }
+}
