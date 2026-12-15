@@ -1,0 +1,5 @@
+# Search engines: the public pages only (not the organizers' pages or the demo data).
+User-agent: *
+Disallow: /admin
+Disallow: /*?demo=
+Sitemap: https://turneu-cornu.web.app/sitemap.xml

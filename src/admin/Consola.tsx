@@ -17,6 +17,8 @@ import { EASE_EXPO } from '../lib/motion';
 import { Disc } from '../ui/Disc';
 import { Score } from '../ui/bits';
 import { Departajari } from './Departajari';
+import { steps } from '../domain/stages';
+import { Link } from '../lib/router';
 import { PenaltyStrip } from '../ui/PenaltyStrip';
 import { refLabel } from '../ui/goals';
 import { Check, Cross, IconBack, IconClose, IconNext, IconPlus, IconUndo } from '../ui/icons';
@@ -61,7 +63,12 @@ export default function Consola() {
   const times = useMemo(() => estimateStarts(v.t, now), [v.t, now]);
   const nextAt = next ? times.get(next.slot)?.at : undefined;
 
-  if (!m) return <p className="empty">Nu sunt meciuri încă. Apar după tragerea la sorți.</p>;
+  if (!m)
+    return (
+      <p className="empty">
+        Nu sunt meciuri încă. Apar după tragerea la sorți, din <Link to="/admin/turneu">Turneu</Link>.
+      </p>
+    );
 
   const goal = (side: Side) => {
     const sec = Math.max(0, Math.min(Math.floor(elapsed), total + 300));
@@ -81,6 +88,7 @@ export default function Consola() {
   return (
     <>
       <Departajari />
+      <NextStep />
 
       <div className="ad-pick">
         <button type="button" aria-label="Meciul anterior" disabled={idx <= 0} onClick={() => setId(v.matches[idx - 1]?.id)}>
@@ -388,5 +396,19 @@ export default function Consola() {
         </section>
       )}
     </>
+  );
+}
+
+/** When a round is over, a reminder to create the next one. */
+function NextStep() {
+  const v = useView();
+  const s = useMemo(() => steps(v.t), [v.t]);
+  const next = s.r2.kind === 'ready' ? 'perechile etapei 2' : s.ko.kind === 'ready' ? (v.t.qualifiers === 4 ? 'semifinalele' : 'sferturile') : null;
+  const stale = s.koStale && s.ko.kind === 'done' && s.ko.redo;
+  if (!next && !stale) return null;
+  return (
+    <Link to="/admin/turneu" className="ad-next">
+      {stale ? 'Clasamentul s-a schimbat: refă eliminatoriile' : `Gata! Fă acum ${next}`} <IconNext size={18} />
+    </Link>
   );
 }

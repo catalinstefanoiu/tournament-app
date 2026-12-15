@@ -16,9 +16,11 @@ import Consola from './Consola';
 import Inscrieri from './Inscrieri';
 import Echipe from './Echipe';
 import Setari from './Setari';
+import Turneu from './Turneu';
 
 const SECTIONS = [
   { id: 'meci', label: 'Meci' },
+  { id: 'turneu', label: 'Turneu' },
   { id: 'inscrieri', label: 'Înscrieri' },
   { id: 'echipe', label: 'Echipe' },
   { id: 'setari', label: 'Setări' },
@@ -137,6 +139,7 @@ function Shell({ section, email }: { section?: string; email: string | null }) {
   else if (snap.status === 'loading') body = <p className="empty">Se încarcă…</p>;
   else if (snap.status === 'error') body = <p className="empty">Nu ne-am putut conecta la baza de date. Verifică internetul și reîncarcă pagina.</p>;
   else if (current === 'meci') body = <Consola />;
+  else if (current === 'turneu') body = <Turneu />;
   else if (current === 'inscrieri') body = <Inscrieri />;
   else if (current === 'echipe') body = <Echipe />;
   else body = <Setari email={email} />;

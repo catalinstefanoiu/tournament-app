@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { qualification } from './qualification';
 import { mkTournament, type Res } from './testkit';
-import { decideLots, decidePens, removeTieBreak } from '../data/ops';
+import { decidePens, recordDuels, removeTieBreak } from '../data/ops';
+import { duelPlan } from './duels';
 
 // Same 10 teams as standings.test.ts. Final order: S U V T X Y Z P Q R. P and Q are perfectly level
 // (1 point, -1, no goals, 0-0 between them).
@@ -59,7 +60,7 @@ describe('end of round 2', () => {
     expect(qualification(back)!.cut?.teams).toEqual(['P', 'Q']);
   });
 
-  it('a drawing of lots for three teams sets their order', () => {
+  it('penalty duels settle a three-team tie across the line', () => {
     // A, B, C: each won 1-0 and lost 0-1 against the bottom teams, all with the same opponents' record.
     const SIX = ['A', 'B', 'C', 'D', 'E', 'F'];
     const res: Res[] = [
@@ -72,8 +73,17 @@ describe('end of round 2', () => {
     ];
     const t0 = mkTournament(SIX, res, { qualifiers: 4 });
     const cut = qualification(t0)!.cut;
-    expect(cut?.method).toBe('lots');
-    const t = decideLots(t0, cut!.teams, ['C', 'A', 'B', 'D', 'E', 'F'].filter((x) => cut!.teams.includes(x)));
-    expect(qualification(t)!.cut).toBeNull();
+    expect(cut?.method).toBe('pens');
+    const queue = [...cut!.teams];
+    const winners: string[] = [];
+    let t = t0;
+    for (let plan = duelPlan(queue, cut!.spots, winners); !plan.order; plan = duelPlan(queue, cut!.spots, winners)) {
+      expect(qualification(t)!.cut).not.toBeNull();
+      winners.push(plan.duels[plan.duels.length - 1].b);
+      t = recordDuels(t, cut!.teams, cut!.spots, queue, winners);
+    }
+    const q = qualification(t)!;
+    expect(q.cut).toBeNull();
+    expect(q.qualified).toHaveLength(4);
   });
 });

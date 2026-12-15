@@ -93,7 +93,7 @@ export default function Regulament() {
       <section className="sec card" id="egalitate">
         <SectionTitle>La egalitate de puncte</SectionTitle>
         <h3 className="sub">Două echipe</h3>
-        <Steps items={[['Golaveraj', 'goluri marcate minus primite'], ['Goluri marcate'], ['Meciul direct', 'dacă s-au întâlnit'], ['Penalty-uri', 'câte 3, apoi „obligatea”']]} />
+        <Steps items={[['Golaveraj', 'goluri marcate minus primite'], ['Goluri marcate'], ['Meciul direct', 'dacă s-au întâlnit']]} />
         <h3 className="sub">Trei sau mai multe</h3>
         <Steps
           items={[
@@ -104,7 +104,37 @@ export default function Regulament() {
             ['Golurile marcate de adversari'],
           ]}
         />
-        <p className="small">După ce o echipă e separată, celelalte reiau lista (două rămase: meciul direct, apoi penalty-uri). Dacă tot rămân la egalitate, decide tragerea la sorți.</p>
+        <p className="small">După ce o echipă e separată, celelalte reiau lista (două rămase: golaveraj, goluri marcate, meciul direct).</p>
+        <h3 className="sub">Dacă tot rămân la egalitate perfectă</h3>
+        <p>
+          <b>Când e în joc calificarea</b> (egalitatea trece peste linia sferturilor), se decide pe teren, prin <b>dueluri de penalty-uri</b>. Un duel e mereu
+          între <b>două echipe</b>: câte 3 lovituri, apoi „obligatea”. Nu se bat niciodată penalty-uri în trei.
+        </p>
+        <div className="duel-cases">
+          <div className="duel-case">
+            <b>2 echipe · 1 loc</b>
+            <p>Un duel: A – B. Câștigătoarea merge în sferturi.</p>
+          </div>
+          <div className="duel-case">
+            <b>4 echipe · 2 locuri</b>
+            <p>Două dueluri: A – B și C – D. Câștigătoarele merg în sferturi.</p>
+          </div>
+          <div className="duel-case">
+            <b>3 echipe · 2 locuri</b>
+            <p>Duelul 1: A – B. Câștigătoarea merge în sferturi.</p>
+            <p>Duelul 2: învinsa din duelul 1 – C. Câștigătoarea merge în sferturi, învinsa e eliminată.</p>
+          </div>
+          <div className="duel-case">
+            <b>3 echipe · 1 loc</b>
+            <p>Duelul 1: A – B. Învinsa e eliminată.</p>
+            <p>Duelul 2: câștigătoarea din duelul 1 – C. Câștigătoarea merge în sferturi.</p>
+          </div>
+        </div>
+        <p className="small">A, B, C, D: ordinea trasă la sorți de aplicație, pe loc, văzută de toți pe telefoane și pe TV. Sorții decid doar cine cu cine se duelează; nicio echipă nu iese din turneu fără să piardă un duel.</p>
+        <p>
+          <b>Când merg toate în sferturi</b> (de exemplu două echipe egale pe locul 3), nu se bat penalty-uri: ordinea dintre ele, adică cine cu cine joacă în
+          sferturi, se trage la sorți.
+        </p>
       </section>
 
       <section className="sec card">

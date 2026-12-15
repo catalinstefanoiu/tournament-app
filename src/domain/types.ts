@@ -70,14 +70,22 @@ export interface Match {
   note?: string | null;
 }
 
-/** A tie settled by an admin: penalties (2 teams) or drawing of lots. */
+/**
+ * A perfect tie settled on the day. Across the quarterfinal line: penalty duels ('pens'). Anywhere
+ * else in the top places, where every team goes through anyway: drawing of lots ('lots').
+ */
 export interface TieBreak {
   id: string;
   teams: string[];
   method: 'pens' | 'lots';
-  /** The decided order, first = higher. */
+  /** The decided order, first = higher. Empty while the duels are still being played. */
   order: string[];
   pens?: Pens | null;
+  /** Penalty duels: the drawn order of the teams and the winner of each duel so far (domain/duels). */
+  queue?: string[] | null;
+  winners?: string[] | null;
+  /** Penalty duels: how many of the tied teams go through. */
+  spots?: number | null;
 }
 
 export type RegistrationMode = 'closed' | 'local' | 'open';

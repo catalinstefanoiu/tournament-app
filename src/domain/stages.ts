@@ -107,7 +107,9 @@ export function steps(t: T): Steps {
         ? { kind: 'wait', why: r2.length ? `Se termină întâi etapa 2 (${r2.filter((m) => m.status === 'final').length} din ${r2.length} meciuri).` : 'Întâi etapa 2.' }
         : q?.cut
           ? { kind: 'wait', why: 'Mai e o egalitate pentru calificare: treci întâi cine a câștigat la penalty-uri sau la tragerea la sorți (în Meci, sus).' }
-          : { kind: 'ready' };
+          : q?.seedTies.length
+            ? { kind: 'wait', why: 'Mai e o egalitate între echipele calificate, care decide cine cu cine joacă: treci întâi rezultatul penalty-urilor sau al tragerii la sorți (în Meci, sus).' }
+            : { kind: 'ready' };
 
   let koStale = false;
   if (ko.length && groupsDone) {

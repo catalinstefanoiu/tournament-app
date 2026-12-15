@@ -16,6 +16,8 @@ export const SCENARIOS = [
   { id: 'etapa2', label: 'Etapa 2 · meci live' },
   { id: 'sferturi', label: 'Sferturi · meci live' },
   { id: 'campion', label: 'După finală' },
+  { id: 'egalitate', label: 'Egalitate perfectă pe locurile 7–10' },
+  { id: 'simulare', label: 'Simulare: turneul se joacă singur' },
 ] as const;
 
 export type Scenario = (typeof SCENARIOS)[number]['id'];
@@ -40,7 +42,7 @@ const NAMES: [string, string][] = [
 const FIRST = ['Andrei', 'Mihai', 'Alex', 'Vlad', 'Ionuț', 'Cristi', 'George', 'Bogdan', 'Florin', 'Marius', 'Adrian', 'Sorin', 'Darius', 'Robert', 'Gabi', 'Ștefan', 'Paul', 'Dani', 'Tudor', 'Matei', 'Rareș', 'Victor', 'Lucian', 'Ovidiu', 'Silviu', 'Costin', 'Emil', 'Iulian', 'Denis', 'Horia'];
 const INITIALS = 'ABCDEFGHIJLMNOPRSTVZ';
 
-function makeTeams(n: number, rng: Rng): Record<string, Team> {
+export function makeTeams(n: number, rng: Rng): Record<string, Team> {
   const teams: Record<string, Team> = {};
   for (let i = 0; i < n; i++) {
     const id = `t${i + 1}`;
@@ -62,7 +64,7 @@ function makeTeams(n: number, rng: Rng): Record<string, Team> {
   return teams;
 }
 
-function settings(): Omit<Tournament, 'teams' | 'matches' | 'tieBreaks'> {
+export function demoSettings(): Omit<Tournament, 'teams' | 'matches' | 'tieBreaks'> {
   return {
     id: 'demo',
     name: 'Turneu caritabil de fotbal în sală',
@@ -81,14 +83,15 @@ function settings(): Omit<Tournament, 'teams' | 'matches' | 'tieBreaks'> {
 }
 
 /** Index of the match in progress in each scenario (19 = all 19 played). */
-const LIVE_SLOT: Record<Scenario, number> = { inainte: -1, etapa1: 3, etapa2: 9, sferturi: 13, campion: 19 };
+const LIVE_SLOT: Record<Exclude<Scenario, 'simulare' | 'egalitate'>, number> = { inainte: -1, etapa1: 3, etapa2: 9, sferturi: 13, campion: 19 };
 const LIVE_SEC = 7 * 60 + 24;
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-export function buildDemo(s: Scenario, now = Date.now()): Tournament {
+export function buildDemo(s: Exclude<Scenario, 'simulare'>, now = Date.now()): Tournament {
+  if (s === 'egalitate') return buildTie(now);
   const rng = seeded(2312);
-  if (s === 'inainte') return { ...settings(), teams: makeTeams(9, rng), matches: {}, tieBreaks: {} };
+  if (s === 'inainte') return { ...demoSettings(), teams: makeTeams(9, rng), matches: {}, tieBreaks: {} };
 
   const L = LIVE_SLOT[s];
   const slotMs = (15 + 5) * 60_000;
@@ -96,7 +99,7 @@ export function buildDemo(s: Scenario, now = Date.now()): Tournament {
   const first = new Date(startOf(0));
 
   let t: Tournament = {
-    ...settings(),
+    ...demoSettings(),
     date: `${first.getFullYear()}-${pad(first.getMonth() + 1)}-${pad(first.getDate())}`,
     start: `${pad(first.getHours())}:${pad(first.getMinutes())}`,
     registration: 'closed',
@@ -148,4 +151,66 @@ export function buildDemo(s: Scenario, now = Date.now()): Tournament {
   t = resolveDecisionsRandomly(t, rng);
   for (const m of createKnockout(ranking(t), 8, 12)) add(m);
   return t;
+}
+
+/**
+ * Both rounds played, and four teams perfectly level on places 7–10: Prietenii, Gloria, Veteranii
+ * and Dealul Mare drew both their matches 1–1 against each other, so they have the same points, goals,
+ * and opponents' points, goal difference and goals. Only a drawing of lots can separate them, and it
+ * decides which two reach the quarterfinals.
+ */
+function buildTie(now: number): Tournament {
+  const rng = seeded(2312);
+  const R1: [string, string, number, number][] = [
+    ['t1', 't2', 3, 1],
+    ['t3', 't6', 1, 1],
+    ['t4', 't5', 2, 0],
+    ['t7', 't8', 2, 3],
+    ['t9', 't11', 1, 1],
+    ['t10', 't12', 4, 2],
+  ];
+  const R2: [string, string, number, number][] = [
+    ['t1', 't4', 1, 2],
+    ['t8', 't10', 3, 1],
+    ['t3', 't9', 1, 1],
+    ['t6', 't11', 1, 1],
+    ['t2', 't5', 2, 1],
+    ['t7', 't12', 0, 2],
+  ];
+  const slotMs = (15 + 5) * 60_000;
+  // Round 2 ended a few minutes ago.
+  const startOf = (slot: number) => now - (12 - slot) * slotMs + 2 * 60_000;
+  const first = new Date(startOf(0));
+  const teams = makeTeams(12, rng);
+  const matches: Record<string, Match> = {};
+  const add = (stage: 'r1' | 'r2', list: typeof R1, base: number) =>
+    list.forEach(([h, a, gh, ga], i) => {
+      const id = `${stage}m${i + 1}`;
+      const startedAt = startOf(base + i);
+      matches[id] = {
+        id,
+        stage,
+        slot: base + i,
+        home: h,
+        away: a,
+        goals: goalsFor(rng, teams[h], teams[a], gh, ga, 900, `${id}g`),
+        status: 'final',
+        startedAt,
+        endedAt: startedAt + 15.5 * 60_000,
+        pens: null,
+        note: null,
+      };
+    });
+  add('r1', R1, 0);
+  add('r2', R2, 6);
+  return {
+    ...demoSettings(),
+    date: `${first.getFullYear()}-${pad(first.getMonth() + 1)}-${pad(first.getDate())}`,
+    start: `${pad(first.getHours())}:${pad(first.getMinutes())}`,
+    registration: 'closed',
+    rostersLocked: true,
+    teams,
+    matches,
+    tieBreaks: {},
+  };
 }

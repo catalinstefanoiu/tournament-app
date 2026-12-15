@@ -2,6 +2,7 @@ import { Link, usePath } from '../lib/router';
 import { useView } from '../data/view';
 import { useDemoAllowed } from '../data/store';
 import { DemoSwitcher } from './DemoSwitcher';
+import { SimNote } from './SimNote';
 
 export function TopBar() {
   const v = useView();
@@ -29,6 +30,7 @@ export function TopBar() {
       <div className="topbar-r">
         <DemoSwitcher />
       </div>
+      <SimNote />
     </header>
   );
 }

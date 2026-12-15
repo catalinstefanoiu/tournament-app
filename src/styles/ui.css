@@ -781,6 +781,13 @@
 .st-row.out {
   opacity: 0.45;
 }
+/* In a tie across the quarterfinal line that is still to be decided: neither in nor out. */
+.st-row.open {
+  background: #fff;
+  box-shadow: 0 4px 0 var(--sun-deep);
+  outline: 3px dashed var(--sun-deep);
+  outline-offset: -3px;
+}
 .st-link {
   display: grid;
   grid-template-columns: 28px 32px 1fr 24px 34px 40px;
@@ -1514,4 +1521,34 @@
   justify-content: center;
   gap: 10px;
   margin-top: 18px;
+}
+
+/* The self-playing simulation's note, under the top bar (and in a corner of the TV). */
+.sim-note {
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin: 6px 0 0;
+  padding: 5px 14px 6px;
+  border-radius: 999px;
+  background: var(--sun, #ffc629);
+  color: var(--ink, #18191e);
+  font-family: var(--f-head, 'Oswald', sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+.sim-note b {
+  margin-right: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.sim-note-tv {
+  position: fixed;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  z-index: 50;
+  margin: 0;
+  font-size: 18px;
 }

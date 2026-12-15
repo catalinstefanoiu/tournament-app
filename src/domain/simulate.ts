@@ -1,6 +1,7 @@
 // Made-up results, for the demo data and the dev-only "Simulate" button.
 
 import type { Goal, Pens, Team, TieBreak, Tournament } from './types';
+import { duelPlan } from './duels';
 import type { Rng } from './rng';
 import { shuffle } from './rng';
 import { computeStandings } from './standings';
@@ -52,17 +53,22 @@ export function randomPens(rng: Rng, p = 0.72): Pens {
   return pens;
 }
 
-/** Randomly settles the ties that need an admin decision (penalties for 2 teams, lots for 3+). */
+/** Randomly settles the ties that need an admin decision (penalty duels across the line, lots above it). */
 export function resolveDecisionsRandomly(t: Tournament, rng: Rng): Tournament {
   const st = computeStandings(t);
   const tieBreaks = { ...t.tieBreaks };
-  for (const group of st.decisions) {
+  for (const d of st.decisions) {
+    const group = d.teams;
     const id = `tb-${group.slice().sort().join('-')}`;
     let tb: TieBreak;
-    if (group.length === 2) {
-      const pens = randomPens(rng);
-      const w = penState(pens).winner;
-      tb = { id, teams: group, method: 'pens', order: w === 'h' ? group : [group[1], group[0]], pens };
+    if (d.method === 'pens') {
+      const queue = shuffle(group, rng);
+      const winners: string[] = [];
+      for (let plan = duelPlan(queue, d.spots, winners); !plan.order; plan = duelPlan(queue, d.spots, winners)) {
+        const duel = plan.duels[plan.duels.length - 1];
+        winners.push(penState(randomPens(rng)).winner === 'h' ? duel.a : duel.b);
+      }
+      tb = { id, teams: group, method: 'pens', order: duelPlan(queue, d.spots, winners).order!, pens: null, queue, winners, spots: d.spots };
     } else tb = { id, teams: group, method: 'lots', order: shuffle(group, rng), pens: null };
     tieBreaks[id] = tb;
   }

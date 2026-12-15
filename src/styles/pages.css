@@ -737,3 +737,34 @@
     animation: none;
   }
 }
+
+/* Rulebook: the penalty-duel cases for a perfect tie across the quarterfinal line. */
+.duel-cases {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0;
+}
+.duel-case {
+  background: var(--paper, #faf6ee);
+  border-left: 5px solid var(--sun);
+  border-radius: 12px;
+  padding: 8px 12px;
+  text-align: left;
+}
+.duel-case b {
+  display: block;
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+.duel-case p {
+  margin: 2px 0 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.note-line {
+  display: block;
+  margin-top: 4px;
+  font-weight: 600;
+}

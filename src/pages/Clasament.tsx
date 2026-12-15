@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { findTieBreak } from '../domain/standings';
+import { duelProgress } from '../ui/duelText';
 import { useView } from '../data/view';
 import { Link } from '../lib/router';
 import { Field } from '../ui/Field';
@@ -30,9 +32,18 @@ export default function Clasament() {
               Provizoriu: include meciul care se joacă acum
             </p>
           )}
-          {v.standings.decisions.map((g) => (
-            <p key={g.join()} className="note warn">
-              Egalitate perfectă între {names(g)}: {g.length === 2 ? 'se decide la penalty-uri' : 'se decide prin tragere la sorți'}.
+          {v.standings.decisions.map((d) => (
+            <p key={d.teams.join()} className="note warn">
+              Egalitate perfectă între {names(d.teams)}:{' '}
+              {d.method === 'pens'
+                ? `${d.spots === 1 ? 'locul din sferturi se decide' : `cele ${d.spots} locuri din sferturi se decid`} prin dueluri de penalty-uri.`
+                : 'toate merg în sferturi, iar ordinea se trage la sorți.'}
+              {d.method === 'pens' &&
+                duelProgress(findTieBreak(Object.values(v.t.tieBreaks), d.teams, 'pens'), (id) => v.t.teams[id]?.name ?? id).map((line) => (
+                  <span key={line} className="note-line">
+                    {line}
+                  </span>
+                ))}
             </p>
           ))}
           <StandingsTable />

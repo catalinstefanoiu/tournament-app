@@ -44,9 +44,10 @@ describe('standings', () => {
     const rank = Object.fromEntries(st.rows.map((r) => [r.team, r.rank]));
     expect([rank.U, rank.V]).toEqual([2, 2]); // 0-0 against each other
     expect([rank.P, rank.Q]).toEqual([8, 8]); // 8th place: decides the last quarterfinal spot
+    // U and V both go through: no penalties, lots only set their order. P and Q: penalty duel for 8th.
     expect(st.decisions).toEqual([
-      ['U', 'V'],
-      ['P', 'Q'],
+      { teams: ['U', 'V'], method: 'lots', from: 2, spots: 2 },
+      { teams: ['P', 'Q'], method: 'pens', from: 8, spots: 1 },
     ]);
   });
 

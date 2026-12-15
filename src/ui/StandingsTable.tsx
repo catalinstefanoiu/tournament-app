@@ -3,7 +3,7 @@
 
 import { Fragment, useState, type CSSProperties } from 'react';
 import { LayoutGroup, motion } from 'motion/react';
-import { CRITERION_LABEL, type Criterion, type Row } from '../domain/standings';
+import { CRITERION_LABEL, undecidedAtCut, type Criterion, type Row } from '../domain/standings';
 import type { ScorerRow } from '../domain/scorers';
 import { useView } from '../data/view';
 import { Link } from '../lib/router';
@@ -26,7 +26,12 @@ export function StandingsTable({ limit }: { limit?: number }) {
   const q = v.t.qualifiers;
   const shown = limit ? rows.slice(0, limit) : rows;
   const maxPts = Math.max(6, ...rows.map((r) => r.pts));
-  const out = complete && !limit ? rows.length - q : 0;
+  // A perfect tie that crosses the quarterfinal line, still waiting for penalties or lots: its
+  // teams are listed in alphabetical order, so none of them may look qualified or eliminated yet.
+  const open = undecidedAtCut(v.standings, q);
+  const undecided = (r: Row) => open.has(r.team);
+  const lastOpen = rows.reduce((k, r, i) => (undecided(r) ? i : k), -1);
+  const out = complete && !limit ? rows.length - Math.max(q, lastOpen + 1) : 0;
 
   return (
     <div className="st" style={{ '--out': out } as CSSProperties}>
@@ -49,7 +54,7 @@ export function StandingsTable({ limit }: { limit?: number }) {
                     <span>Sferturi</span>
                   </motion.li>
                 )}
-                <motion.li layout="position" transition={SLIDE} className={`st-row ${started && i < q ? 'q' : ''} ${out && i >= q ? 'out' : ''}`}>
+                <motion.li layout="position" transition={SLIDE} className={`st-row ${undecided(r) ? 'open' : started && i < q ? 'q' : ''} ${out && i >= q && !undecided(r) ? 'out' : ''}`}>
                   <Link to={`/echipa/${r.team}`} className="st-link">
                     <span className="st-rank num">{r.rank}</span>
                     <Disc kit={team?.kit ?? null} size={32} />

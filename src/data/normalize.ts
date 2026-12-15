@@ -102,6 +102,9 @@ function tieBreak(id: string, v: unknown): TieBreak {
     method: b.method === 'pens' ? 'pens' : 'lots',
     order: arr(b.order).filter((x): x is string => typeof x === 'string'),
     pens: pens(b.pens),
+    queue: Array.isArray(b.queue) ? b.queue.filter((x): x is string => typeof x === 'string') : null,
+    winners: Array.isArray(b.winners) ? b.winners.filter((x): x is string => typeof x === 'string') : null,
+    spots: typeof b.spots === 'number' ? b.spots : null,
   };
 }
 

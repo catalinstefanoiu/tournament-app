@@ -26,7 +26,7 @@ export interface CutExplained {
   steps: TieStep[];
 }
 
-/** A perfect tie still waiting for a decision on the day (penalties or lots). */
+/** A perfect tie still waiting for a decision on the day (penalty duels across the line, lots above it). */
 export interface PendingTie {
   teams: string[];
   method: 'pens' | 'lots';
@@ -66,7 +66,7 @@ export function qualification(t: T): Qualification | null {
   const rows = st.rows;
   const q = Math.min(t.qualifiers, rows.length);
 
-  const pendingOf = (group: number): PendingTie => {
+  const pendingOf = (group: number, onLine: boolean): PendingTie => {
     const idx = rows.flatMap((r, i) => (r.tieGroup === group ? [i] : []));
     const teams = idx.map((i) => rows[i].team);
     const met =
@@ -76,7 +76,7 @@ export function qualification(t: T): Qualification | null {
       );
     return {
       teams,
-      method: teams.length === 2 ? 'pens' : 'lots',
+      method: onLine ? 'pens' : 'lots',
       from: idx[0] + 1,
       to: idx[idx.length - 1] + 1,
       spots: idx.filter((i) => i < q).length,
@@ -86,7 +86,7 @@ export function qualification(t: T): Qualification | null {
 
   // An open tie across the line: the last qualifying place and the first one out are perfectly level.
   const onLine = q < rows.length && rows[q - 1].tieGroup !== null && rows[q - 1].tieGroup === rows[q].tieGroup;
-  const cut = onLine ? pendingOf(rows[q - 1].tieGroup!) : null;
+  const cut = onLine ? pendingOf(rows[q - 1].tieGroup!, true) : null;
   const inCut = new Set(cut?.teams ?? []);
 
   const qualified = rows.slice(0, q).map((r) => r.team).filter((id) => !inCut.has(id));
@@ -118,7 +118,7 @@ export function qualification(t: T): Qualification | null {
   rows.slice(0, q).forEach((r) => {
     if (r.tieGroup === null || seen.has(r.tieGroup)) return;
     seen.add(r.tieGroup);
-    seedTies.push(pendingOf(r.tieGroup));
+    seedTies.push(pendingOf(r.tieGroup, false));
   });
 
   const key = JSON.stringify([qualified, cut?.teams ?? null, seedTies.map((s) => s.teams)]);

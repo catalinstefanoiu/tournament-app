@@ -4,12 +4,13 @@
 // Three or more: goal difference → goals scored → opponents' points → opponents' goal difference
 // → opponents' goals scored (as in the UEFA league phase). When a criterion separates some of the
 // teams, the remaining ones restart the list (two left → head-to-head, then penalties). If they are
-// still level at the end: drawing of lots. Penalties and lots are decisions recorded by an admin
-// (TieBreak); nothing random happens here.
+// still level at the end, the decision depends on what is at stake: a tie across the quarterfinal line
+// is settled on the pitch by penalty duels (domain/duels); a tie where every team goes through anyway
+// only sets the knockout pairings and is settled by drawing lots, without penalties. Both are recorded
+// by an admin (TieBreak); nothing random happens here.
 
 import type { Match, Stage, TieBreak, Tournament } from './types';
 import { GROUP_STAGES, score } from './match';
-import { penState } from './penalties';
 
 export type Criterion = 'gd' | 'gf' | 'h2h' | 'oppPts' | 'oppGd' | 'oppGf' | 'pens' | 'lots';
 
@@ -53,6 +54,16 @@ export interface Row extends TeamStats {
   tieGroup: number | null;
 }
 
+/** A perfect tie waiting for the admin: penalty duels across the line, lots above it. */
+export interface Decision {
+  teams: string[];
+  method: 'pens' | 'lots';
+  /** First place the tied teams share, 1-based. */
+  from: number;
+  /** How many of them go through (only for penalty duels; above the line all of them do). */
+  spots: number;
+}
+
 export interface Standings {
   rows: Row[];
   /** Both rounds have been played in full. */
@@ -60,7 +71,7 @@ export interface Standings {
   /** At least one match has been (or is being) played. */
   started: boolean;
   /** Ties that need an admin decision (only after round 2, on places that matter). */
-  decisions: string[][];
+  decisions: Decision[];
 }
 
 export interface StandingsOptions {
@@ -196,9 +207,8 @@ function split(ids: string[], c: Criterion, ctx: Ctx): string[][] | null {
       return px > py ? [[x], [y]] : [[y], [x]];
     }
     case 'pens': {
-      if (ids.length !== 2) return null;
       const tb = findTieBreak(ctx.tieBreaks, ids, 'pens');
-      if (!tb || !penState(tb.pens).decided || !sameSet(tb.order, ids)) return null;
+      if (!tb || !sameSet(tb.order, ids)) return null;
       return tb.order.map((id) => [id]);
     }
     case 'lots': {
@@ -210,7 +220,7 @@ function split(ids: string[], c: Criterion, ctx: Ctx): string[][] | null {
 }
 
 const LIST_TWO: readonly Criterion[] = ['gd', 'gf', 'h2h', 'pens', 'lots'];
-const LIST_MANY: readonly Criterion[] = ['gd', 'gf', 'oppPts', 'oppGd', 'oppGf', 'lots'];
+const LIST_MANY: readonly Criterion[] = ['gd', 'gf', 'oppPts', 'oppGd', 'oppGf', 'pens', 'lots'];
 
 function resolve(ids: string[], ctx: Ctx): Entry[] {
   if (ids.length === 1) return [{ id: ids[0], tieBy: null, tieGroup: null }];
@@ -221,7 +231,8 @@ function resolve(ids: string[], ctx: Ctx): Entry[] {
     parts.forEach((p, i) => {
       // the remaining group restarts the list
       const sub = resolve(p, ctx);
-      if (i > 0) sub[0] = { ...sub[0], tieBy: c };
+      // penalties and lots place every team of the group, the first one included
+      if (i > 0 || c === 'pens' || c === 'lots') sub[0] = { ...sub[0], tieBy: c };
       out.push(...sub);
     });
     return out;
@@ -256,14 +267,16 @@ export function computeStandings(t: T, o: StandingsOptions = {}): Standings {
   const groupMatches = Object.values(t.matches).filter((m) => GROUP_STAGES.includes(m.stage));
   const complete = n >= 2 && n % 2 === 0 && groupMatches.length === n && groupMatches.every((m) => m.status === 'final');
 
-  const decisions: string[][] = [];
+  const decisions: Decision[] = [];
   if (complete) {
     const seen = new Set<number>();
-    for (const r of rows) {
-      if (r.tieGroup === null || seen.has(r.tieGroup)) continue;
+    rows.forEach((r, i) => {
+      if (r.tieGroup === null || seen.has(r.tieGroup) || i >= t.qualifiers) return;
       seen.add(r.tieGroup);
-      if (r.rank <= t.qualifiers) decisions.push(rows.filter((x) => x.tieGroup === r.tieGroup).map((x) => x.team));
-    }
+      const teams = rows.filter((x) => x.tieGroup === r.tieGroup).map((x) => x.team);
+      const spots = Math.min(teams.length, t.qualifiers - i);
+      decisions.push({ teams, method: spots < teams.length ? 'pens' : 'lots', from: i + 1, spots });
+    });
   }
   return { rows, complete, started: counted.length > 0, decisions };
 }
@@ -271,4 +284,22 @@ export function computeStandings(t: T, o: StandingsOptions = {}): Standings {
 /** Final order (after round 2) used to seed the bracket. */
 export function ranking(t: T): string[] {
   return computeStandings(t).rows.map((r) => r.team);
+}
+
+/**
+ * Teams of a perfect tie that crosses the qualifying line and still waits for penalties or lots.
+ * They are listed alphabetically meanwhile, so none of them may be shown as qualified or out.
+ */
+export function undecidedAtCut(st: Pick<Standings, 'rows' | 'complete'>, q: number): Set<string> {
+  const { rows } = st;
+  if (!st.complete || q <= 0 || q >= rows.length) return new Set();
+  const g = rows[q].tieGroup;
+  if (g === null || rows[q - 1].tieGroup !== g) return new Set();
+  return new Set(rows.filter((r) => r.tieGroup === g).map((r) => r.team));
+}
+
+/** The order that seeds the provisional bracket: undecided places are left empty (''). */
+export function provisionalSeeds(st: Pick<Standings, 'rows' | 'complete'>, q: number): string[] {
+  const open = undecidedAtCut(st, q);
+  return st.rows.map((r) => (open.has(r.team) ? '' : r.team));
 }

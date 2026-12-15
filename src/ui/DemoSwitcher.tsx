@@ -9,6 +9,8 @@ export function DemoSwitcher({ always = false }: { always?: boolean }) {
   const store = useStore();
   const allowed = useDemoAllowed();
   if (store.source !== 'demo' && !allowed && !always) return null;
+  // Visitors of the simulation get its note instead (ui/SimNote), not the organizers' switcher.
+  if (store.scenario === 'simulare' && !allowed && !always) return null;
   return (
     <label className="demo-sw">
       <span aria-hidden="true">{store.source === 'demo' ? 'Demo ▾' : 'Live ▾'}</span>

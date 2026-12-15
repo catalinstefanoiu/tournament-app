@@ -2,6 +2,7 @@
 // write to a single field (e.g. matches.r1m3), so two admins never overwrite each other's work.
 
 import type { Kit, Match, Player, Registration, Side, Team, Tournament } from '../domain/types';
+import { duelPlan } from '../domain/duels';
 import { uid } from '../domain/rng';
 import { nextKit } from '../domain/kits';
 
@@ -157,7 +158,7 @@ export function setPlayers(t: Tournament, teamId: string, rows: { id?: string; n
 
 const tieId = (teams: readonly string[]) => `tb-${[...teams].sort().join('-')}`;
 
-/** Two teams perfectly level: the winner of the penalties goes first. */
+/** Two teams perfectly level across the line: the winner of the penalty duel goes first. */
 export function decidePens(t: Tournament, teams: [string, string], winner: string): Tournament {
   const id = tieId(teams);
   const loser = teams[0] === winner ? teams[1] : teams[0];
@@ -165,7 +166,18 @@ export function decidePens(t: Tournament, teams: [string, string], winner: strin
   return { ...t, tieBreaks: { ...t.tieBreaks, [id]: tb } };
 }
 
-/** Three or more perfectly level: the order of the drawing of lots, first = higher. */
+/**
+ * Penalty duels for a tie across the quarterfinal line: the drawn order (`queue`) and the winners so
+ * far. Once the last duel is played the order is final and the standings use it.
+ */
+export function recordDuels(t: Tournament, teams: readonly string[], spots: number, queue: readonly string[], winners: readonly string[]): Tournament {
+  const id = tieId(teams);
+  const plan = duelPlan(queue, spots, winners);
+  const tb = { id, teams: [...teams], method: 'pens' as const, order: plan.order ?? [], pens: null, queue: [...queue], winners: [...winners], spots };
+  return { ...t, tieBreaks: { ...t.tieBreaks, [id]: tb } };
+}
+
+/** Perfectly level teams that all go through: the order of the drawing of lots, first = higher. */
 export function decideLots(t: Tournament, teams: readonly string[], order: readonly string[]): Tournament {
   const id = tieId(teams);
   const tb = { id, teams: [...teams], method: 'lots' as const, order: [...order], pens: null };

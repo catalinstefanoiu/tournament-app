@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { buildDemo } from './demo';
-import { addGoal, addTeams, removeTeam, shortName, teamFromRegistration, updateTeam } from './ops';
+import { addGoal, addTeams, recordDuels, removeTeam, shortName, teamFromRegistration, updateTeam } from './ops';
+import { computeStandings, provisionalSeeds, undecidedAtCut } from '../domain/standings';
+import { createKnockout } from '../domain/bracket';
 import { DELETE, diffTournament, same } from './patch';
 import { EMPTY, normalizeTournament } from './normalize';
 
@@ -100,5 +102,42 @@ describe('approving a registration', () => {
     expect(team.name).toBe('Vulturii');
     expect(team.players.map((p) => p.name)).toEqual(['Andrei P.', 'Mihai I.']);
     expect(JSON.stringify(team)).not.toMatch(/0722|Popescu/);
+  });
+});
+
+describe('perfect four-way tie on places 7-10', () => {
+  it('leaves Prietenii, Gloria, Veteranii and Dealul Mare level on every criterion, waiting for penalty duels', () => {
+    const t = buildDemo('egalitate', 0);
+    const st = computeStandings(t);
+    expect(st.complete).toBe(true);
+    const tied = st.rows.filter((r) => r.tieGroup !== null);
+    expect(tied.map((r) => r.team).sort()).toEqual(['t11', 't3', 't6', 't9']);
+    expect(tied.every((r) => r.rank === 7)).toBe(true);
+    expect(st.rows.filter((r) => r.tieGroup === null).map((r) => r.rank)).toEqual([1, 2, 3, 4, 5, 6, 11, 12]);
+    expect(st.decisions).toEqual([{ teams: tied.map((r) => r.team), method: 'pens', from: 7, spots: 2 }]);
+  });
+
+  it('shows none of the four as qualified or out, and leaves places 7 and 8 of the bracket empty', () => {
+    const st = computeStandings(buildDemo('egalitate', 0));
+    expect([...undecidedAtCut(st, 8)].sort()).toEqual(['t11', 't3', 't6', 't9']);
+    const qf = createKnockout(provisionalSeeds(st, 8), 8, 0);
+    const qf1 = qf.find((m) => m.id === 'qf1')!;
+    const qf3 = qf.find((m) => m.id === 'qf3')!;
+    expect([qf1.home, qf1.away, qf3.home, qf3.away]).toEqual([st.rows[0].team, null, st.rows[1].team, null]);
+  });
+
+  it('two penalty duels: the winners take places 7 and 8 and reach the quarterfinals', () => {
+    const teams = ['t3', 't6', 't9', 't11'];
+    let t = recordDuels(buildDemo('egalitate', 0), teams, 2, ['t3', 't6', 't9', 't11'], ['t6']);
+    expect(computeStandings(t).decisions).toHaveLength(1); // one duel still to play
+    t = recordDuels(t, teams, 2, ['t3', 't6', 't9', 't11'], ['t6', 't11']);
+    const st = computeStandings(t);
+    expect(st.decisions).toEqual([]);
+    expect(st.rows.slice(6, 10).map((r) => [r.team, r.rank, r.tieBy])).toEqual([
+      ['t6', 7, 'pens'],
+      ['t11', 8, 'pens'],
+      ['t3', 9, 'pens'],
+      ['t9', 10, 'pens'],
+    ]);
   });
 });

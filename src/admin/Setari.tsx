@@ -9,6 +9,8 @@ import { same } from '../data/patch';
 import { Segmented } from '../ui/bits';
 import { ConfirmButton } from './ui';
 import { addAdmin, removeAdmin, useAdmins } from './remote';
+import { Qr, SITE_URL } from '../ui/Qr';
+import { Link } from '../lib/router';
 
 type Form = Pick<Tournament, 'name' | 'date' | 'venue' | 'start' | 'matchMin' | 'breakMin' | 'fee' | 'capacity' | 'qualifiers' | 'rostersLocked'>;
 
@@ -117,6 +119,24 @@ export default function Setari({ email }: { email: string | null }) {
         </button>
       </form>
 
+      <section className="f-card ad-share">
+        <h2 className="f-title">Linkul și codul QR</h2>
+        <p className="f-hint">Pune codul la intrarea în sală: oamenii îl scanează și văd scorurile live pe telefon.</p>
+        <div className="ad-qr">
+          <Qr size={240} />
+        </div>
+        <p className="ad-link">{SITE_URL.replace('https://', '')}</p>
+        <p className="f-hint">
+          Pentru ecranul din sală, deschide pe laptopul legat la televizor <b>{SITE_URL.replace('https://', '')}/tv</b> și apasă „Ecran complet”. Același cod
+          apare și pe ecran, jos.
+        </p>
+        <Link to="/tv" className="btn ink">
+          Deschide modul TV
+        </Link>
+      </section>
+
+      <Cleanup />
+
       {email ? (
         <Admins me={email} />
       ) : (
@@ -181,6 +201,37 @@ function Admins({ me }: { me: string }) {
           {error}
         </p>
       )}
+    </section>
+  );
+}
+
+/** After the rehearsal: wipe the test matches (and, if wanted, the test teams). */
+function Cleanup() {
+  const store = useStore();
+  const v = useView();
+  const nTies = Object.keys(v.t.tieBreaks).length;
+  if (!v.matches.length && !nTies && !v.teams.length) return null;
+  return (
+    <section className="f-card">
+      <h2 className="f-title">După repetiție</h2>
+      <p className="f-hint">
+        Acum sunt {v.teams.length} echipe și {v.matches.length} meciuri. Șterge ce ai pus de probă ca turneul să pornească curat. Înscrierile din formular nu se
+        ating.
+      </p>
+      <ConfirmButton
+        disabled={!v.matches.length && !nTies}
+        confirm="Apasă din nou: se șterg toate meciurile"
+        onConfirm={() => store.update((t) => ({ ...t, matches: {}, tieBreaks: {}, delay: null }))}
+      >
+        Șterge meciurile și departajările
+      </ConfirmButton>
+      <ConfirmButton
+        disabled={!v.teams.length}
+        confirm="Apasă din nou: se șterg echipele și meciurile"
+        onConfirm={() => store.update((t) => ({ ...t, teams: {}, matches: {}, tieBreaks: {}, delay: null }))}
+      >
+        Șterge tot: echipe și meciuri
+      </ConfirmButton>
     </section>
   );
 }

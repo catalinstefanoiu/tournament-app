@@ -12,6 +12,8 @@ import { EMPTY } from './normalize';
 import { firebaseConfig } from './firebaseConfig';
 import { useSearchParam } from '../lib/router';
 import type { Driver } from './live';
+import { SIM_SPEED, simAt, simKey, simTime } from './sim';
+import { setWarp } from '../lib/clock';
 import { ADMIN_MARK_EVENT, hasAdminMark } from './adminMark';
 
 export type Status = 'loading' | 'ready' | 'missing' | 'error';
@@ -54,7 +56,7 @@ function core(initial: Snap) {
   };
 }
 
-function demoStore(scenario: Scenario): Store {
+function demoStore(scenario: Exclude<Scenario, 'simulare'>): Store {
   const c = core({ t: buildDemo(scenario), status: 'ready', pending: false, error: null });
   let channel: BroadcastChannel | null = null;
   return {
@@ -78,6 +80,35 @@ function demoStore(scenario: Scenario): Store {
         ch.close();
         if (channel === ch) channel = null;
       };
+    },
+  };
+}
+
+/** The self-playing simulation: read-only, recomputed from the clock a few times a second. */
+function simStore(): Store {
+  const warp = { at: simTime, speed: SIM_SPEED };
+  setWarp(warp);
+  const c = core({ t: simAt(simTime(Date.now())), status: 'ready', pending: false, error: null });
+  let key = simKey(c.snap().t);
+  return {
+    source: 'demo',
+    scenario: 'simulare',
+    snap: c.snap,
+    subscribe: c.subscribe,
+    clearError: () => c.set({ error: null }),
+    update() {},
+    connect() {
+      setWarp(warp);
+      const id = window.setInterval(() => {
+        const t = simAt(simTime(Date.now()));
+        const k = simKey(t);
+        if (k === key) return;
+        key = k;
+        c.set({ t });
+      }, 250);
+      // The warp stays while this store is the current one: child effects (useNow) may run before
+      // this one re-connects. The provider turns it off when another store takes over.
+      return () => window.clearInterval(id);
     },
   };
 }
@@ -135,7 +166,7 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     // Check only when it matters: demo asked for, or an organizer signed in on this phone before.
-    if ((!wanted && !hasAdminMark()) || open || adminOk) return;
+    if ((!wanted && !hasAdminMark()) || wanted === 'simulare' || open || adminOk) return;
     let alive = true;
     import('./adminCheck')
       .then((m) => m.isSignedInAdmin())
@@ -145,8 +176,13 @@ export function TournamentProvider({ children }: { children: ReactNode }) {
       alive = false;
     };
   }, [wanted, open, adminOk, markTick]);
-  const scenario: Scenario | null = wanted && (open || adminOk) ? wanted : firebaseConfig ? null : 'etapa1';
-  const store = useMemo(() => (scenario ? demoStore(scenario) : liveStore()), [scenario]);
+  // The simulation is open to anyone: it is clearly marked and never touches the real data.
+  const scenario: Scenario | null = wanted && (open || adminOk || wanted === 'simulare') ? wanted : firebaseConfig ? null : 'etapa1';
+  const store = useMemo(() => {
+    if (scenario === 'simulare') return simStore();
+    setWarp(null);
+    return scenario ? demoStore(scenario) : liveStore();
+  }, [scenario]);
   useEffect(() => store.connect(), [store]);
   return (
     <DemoOk.Provider value={open || adminOk}>

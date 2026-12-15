@@ -16,9 +16,16 @@ import Inscriere from './pages/Inscriere';
 import { Waiting } from './pages/Waiting';
 import { useSnap } from './data/store';
 import { RoundTwoPopup } from './ui/RoundTwoPopup';
+import { SimNote } from './ui/SimNote';
 
 // Visitors never download the admin code.
 const Admin = lazy(() => import('./admin/Admin'));
+const TvPage = lazy(() => import('./pages/Tv'));
+const tv = () => (
+  <Suspense fallback={null}>
+    <TvPage />
+  </Suspense>
+);
 const admin = (section?: string) => (
   <Suspense fallback={null}>
     <Admin section={section} />
@@ -33,6 +40,7 @@ const ROUTES: [string, (p: Record<string, string>) => ReactNode][] = [
   ['/echipa/:id', (p) => <Echipa id={p.id} />],
   ['/regulament', () => <Regulament />],
   ['/inscriere', () => <Inscriere />],
+  ['/tv', () => tv()],
   ['/admin', () => admin()],
   ['/admin/:section', (p) => admin(p.section)],
 ];
@@ -60,6 +68,7 @@ export default function App() {
     }
   }
   const inAdmin = path.startsWith('/admin');
+  const inTv = path === '/tv';
   // Visitors wait for the tournament data (the rulebook needs none); the admin pages handle it.
   const snap = useSnap();
   if (!inAdmin && path !== '/regulament' && snap.status !== 'ready') page = <Waiting status={snap.status} />;
@@ -67,7 +76,7 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className={`stack ${inAdmin ? 'no-tabs' : ''}`}>
+      <div className={`stack ${inAdmin || inTv ? 'no-tabs' : ''}`}>
         <AnimatePresence initial={false}>
           <motion.div
             key={key}
@@ -82,8 +91,9 @@ export default function App() {
           </motion.div>
         </AnimatePresence>
       </div>
-      {!inAdmin && <TabBar path={path} />}
-      {snap.status === 'ready' && <RoundTwoPopup />}
+      {!inAdmin && !inTv && <TabBar path={path} />}
+      {snap.status === 'ready' && !inTv && <RoundTwoPopup />}
+      {inTv && <SimNote tv />}
     </MotionConfig>
   );
 }
